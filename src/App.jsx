@@ -19,6 +19,19 @@ const quickLinks = [
   { title: 'Kontakt', text: 'Küsi lahtioleku, grupi või külastuse kohta.', href: '#kontakt' },
 ];
 
+function formatPhone(phone = '') {
+  const normalized = String(phone).replace(/\s+/g, '');
+
+  if (normalized.startsWith('+372')) {
+    const local = normalized.slice(4);
+
+    if (local.length === 7) return `+372 ${local.slice(0, 3)} ${local.slice(3)}`;
+    if (local.length === 8) return `+372 ${local.slice(0, 4)} ${local.slice(4)}`;
+  }
+
+  return phone;
+}
+
 function MainDesign({ content, lang = 'et', onLanguageChange }) {
   const { siteConfig, galleryItems, faqItems, drinkCategories } = content;
 
@@ -76,54 +89,6 @@ function MainDesign({ content, lang = 'et', onLanguageChange }) {
         </Section>
 
         <Section
-          id="kuidas-tulla"
-          eyebrow="Kuidas tulla"
-          title={siteConfig.travel.title}
-          lead={siteConfig.travel.text}
-        >
-          <div className="travel-card">
-            <div>
-              <span className="travel-icon">Laev</span>
-              <h3>Naissaarele saab laevaga</h3>
-              <p>
-                Vaata väljumisi, pileteid ja praktilist infot Nicesaare lehelt. Saarel
-                tasub arvestada rahulikuma liikumise, mereilma ja hooajaliste graafikutega.
-              </p>
-            </div>
-            <a
-              className="button button-primary"
-              href={siteConfig.travel.url}
-              target="_blank"
-              rel="noreferrer"
-            >
-              Vaata laeva infot
-            </a>
-          </div>
-        </Section>
-
-        <Section
-          id="galerii"
-          eyebrow="Galerii"
-          title="Hetked väikesest baarist suure mere ääres"
-          lead="Galerii on valmis päris fotode lisamiseks. Adminis saad lisada pildi URL-i, pealkirja ja kirjelduse."
-        >
-          <div className="gallery-grid" aria-label="Räim Ruudus galerii">
-            {galleryItems.map((item, index) => (
-              <article
-                className={`gallery-card gallery-card-${index + 1}`}
-                key={`${item.title}-${index}`}
-                style={item.image ? { backgroundImage: `linear-gradient(180deg, transparent, rgba(8, 59, 69, 0.82)), url(${item.image})` } : undefined}
-              >
-                <div>
-                  <h3>{item.title}</h3>
-                  <p>{item.description}</p>
-                </div>
-              </article>
-            ))}
-          </div>
-        </Section>
-
-        <Section
           id="baar"
           eyebrow="Baar / joogid"
           title="Joogid saarepäeva ja õhtuse jutu kõrvale"
@@ -135,46 +100,46 @@ function MainDesign({ content, lang = 'et', onLanguageChange }) {
 
         <Exhibition lang={lang} />
 
-      <Section
-        id="uritused"
-        eyebrow="Üritused ja seltskonnad"
-        title="Korralda oma sündmus Naissaarel"
-        lead="Otsid erilist kohta sünnipäevaks, suvepäevaks, firmaürituseks või sõprade kokkutulekuks? Räim Ruudus pakub hubast saareõhkkonda, baari, grilli kasutamise võimalust ja näitust “Meri tõi”."
-      >
-        <div className="private-events-layout">
-          <article className="event-card">
-            <span className="event-label">Eraüritused ja grupid</span>
-            <h3>Tule oma seltskonnaga Räim Ruudusesse</h3>
-            <p>
-              Meie juures saab korraldada väiksemaid sündmusi, pidusid ja kokkusaamisi.
-              Kirjuta meile, räägi oma plaanist ja leiame koos sobiva lahenduse.
-            </p>
+        <Section
+          id="uritused"
+          eyebrow="Üritused ja seltskonnad"
+          title="Korralda oma sündmus Naissaarel"
+          lead={'Otsid erilist kohta sünnipäevaks, suvepäevaks, firmaürituseks või sõprade kokkutulekuks? Räim Ruudus pakub hubast saareõhkkonda, baari, grilli kasutamise võimalust ja näitust "Meri tõi".'}
+        >
+          <div className="private-events-layout">
+            <article className="event-card">
+              <span className="event-label">Eraüritused ja grupid</span>
+              <h3>Tule oma seltskonnaga Räim Ruudusesse</h3>
+              <p>
+                Meie juures saab korraldada väiksemaid sündmusi, pidusid ja kokkusaamisi.
+                Kirjuta meile, räägi oma plaanist ja leiame koos sobiva lahenduse.
+              </p>
 
-            <div className="event-types">
-              <span>Sünnipäevad</span>
-              <span>Suvepäevad</span>
-              <span>Firmaüritused</span>
-              <span>Sõprade kokkutulekud</span>
-              <span>Grilliõhtud</span>
-              <span>Väiksemad eraüritused</span>
-            </div>
+              <div className="event-types">
+                <span>Sünnipäevad</span>
+                <span>Suvepäevad</span>
+                <span>Firmaüritused</span>
+                <span>Sõprade kokkutulekud</span>
+                <span>Grilliõhtud</span>
+                <span>Väiksemad eraüritused</span>
+              </div>
 
-            <a className="button button-primary" href="#kontakt">
-              Küsi pakkumist
-            </a>
-          </article>
+              <a className="button button-primary" href="#kontakt">
+                Küsi pakkumist
+              </a>
+            </article>
 
-          <article className="event-card">
-            <span className="event-label">Naissaare atmosfäär</span>
-            <h3>Meri, baar ja rahulik saareolemine</h3>
-            <p>
-              Sobib hästi päevaks, kus tahad olla mandri mürast eemal — võtta aja maha,
-              nautida jooke, grillida, vaadata näitust või lihtsalt oma inimestega koos olla.
-            </p>
-          </article>
-        </div>
-      </Section>
-      
+            <article className="event-card">
+              <span className="event-label">Naissaare atmosfäär</span>
+              <h3>Meri, baar ja rahulik saareolemine</h3>
+              <p>
+                Sobib hästi päevaks, kus tahad olla mandri mürast eemal — võtta aja maha,
+                nautida jooke, grillida, vaadata näitust või lihtsalt oma inimestega koos olla.
+              </p>
+            </article>
+          </div>
+        </Section>
+
         <Section
           id="praktiline-info"
           eyebrow="Praktiline info"
@@ -212,11 +177,9 @@ function MainDesign({ content, lang = 'et', onLanguageChange }) {
                 <p>{siteConfig.openingInfo.exhibition}</p>
               </div>
               <div>
-                <h3>Vormide saatmine</h3>
-                <p>
-                  Valmis lahendus: {siteConfig.forms.provider}. Hiljem saab sama vormi
-                  ühendada ka Resendi või eraldi API-ga.
-                </p>
+                <h3>Kontaktandmed</h3>
+                <p>E-post: <a href={`mailto:${siteConfig.contactEmail}`}>{siteConfig.contactEmail}</a></p>
+                <p>Telefon: <a href={`tel:${siteConfig.phone}`}>{formatPhone(siteConfig.phone)}</a></p>
               </div>
               <div>
                 <h3>Sotsiaalmeedia</h3>
@@ -228,9 +191,6 @@ function MainDesign({ content, lang = 'et', onLanguageChange }) {
                     Instagram
                   </a>
                 </div>
-              </div>
-              <div className="map-placeholder" role="img" aria-label="Google Maps kaardi kohatäitja">
-                <span>Google Maps / Naissaar</span>
               </div>
             </aside>
           </div>
@@ -271,7 +231,7 @@ function getInitialLanguage() {
 }
 
 function App() {
-  const [lang, setLang] = useState(getInitialLanguage);
+  const [lang, setLang] = useState(getInitialLanguage());
   const params = new URLSearchParams(window.location.search);
   const design = params.get('design');
   const path = window.location.pathname.replace(/\/$/, '') || '/';

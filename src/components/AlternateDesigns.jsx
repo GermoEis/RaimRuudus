@@ -11,9 +11,24 @@ import { defaultContent } from '../data/contentStore.js';
 import { getMenuAssets, menuAssets } from '../data/menu.js';
 import { islandCopy } from '../data/islandCopy.js';
 
+const homeHref = import.meta.env.BASE_URL || '/';
+
+function formatPhone(phone = '') {
+  const normalized = String(phone).replace(/\s+/g, '');
+
+  if (normalized.startsWith('+372')) {
+    const local = normalized.slice(4);
+
+    if (local.length === 7) return `+372 ${local.slice(0, 3)} ${local.slice(3)}`;
+    if (local.length === 8) return `+372 ${local.slice(0, 4)} ${local.slice(4)}`;
+  }
+
+  return phone;
+}
+
 function LogoBlock({ className = '' }) {
   return (
-    <a className={`alt-logo ${className}`} href="/" aria-label="Räim Ruudus avaleht">
+    <a className={`alt-logo ${className}`} href={homeHref} aria-label="Räim Ruudus avaleht">
       <img src={logo} alt="Räim Ruudus" />
     </a>
   );
@@ -267,11 +282,11 @@ export function IslandMapDesign({ content = defaultContent, lang = 'et', onLangu
                 </a>
 
                 <a href={`tel:${siteConfig.phone}`}>
-                  {siteConfig.phone}
+                  {formatPhone(siteConfig.phone)}
                 </a>
 
                 <a href={`tel:${siteConfig.altPhone}`}>
-                  {siteConfig.altPhone}
+                  {formatPhone(siteConfig.altPhone)}
                 </a>
               </div>
               <div>

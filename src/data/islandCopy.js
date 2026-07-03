@@ -2,7 +2,7 @@
   et: {
     sidebarText: 'V\u00e4ike baar suure mere \u00e4\u00e4res', navAria: 'Kaardivaate navigatsioon',
     nav: ['Algus', 'Teekond', 'Baar', '\u00dcritused', 'Kontakt'],
-    label: 'Naissaar / R\u00e4im Ruudus', h1: 'R\u00e4im Ruudus: Naissaare baar, men\u00fc\u00fc ja era\u00fcritused.',
+    label: 'Naissaar / R\u00e4im Ruudus', h1: 'R\u00e4im Ruudus',
     lead: 'Tule laevaga, v\u00f5ta aeg maha, vali midagi baarist, vaata n\u00e4itust v\u00f5i korralda oma seltskonnaga meeldej\u00e4\u00e4v s\u00fcndmus Naissaarel.',
     actionsAria: 'Peamised tegevused', menuCta: 'Vaata men\u00fc\u00fcd', travelCta: 'Kuidas tulla',
     route1: 'Laev Naissaarele', routeLinkAria: 'Vaata Naissaare laeva infot Nicesaare lehel', routeLink: 'Vaata laeva infot',
@@ -17,7 +17,7 @@
   en: {
     sidebarText: 'A small bar by the open sea', navAria: 'Map view navigation',
     nav: ['Start', 'Route', 'Bar', 'Events', 'Contact'],
-    label: 'Naissaar / R\u00e4im Ruudus', h1: 'R\u00e4im Ruudus: Naissaar bar, menu and private events.',
+    label: 'Naissaar / R\u00e4im Ruudus', h1: 'R\u00e4im Ruudus',
     lead: 'Come by boat, slow down, choose something from the bar, visit the exhibition or host a memorable event with your group on Naissaar.',
     actionsAria: 'Main actions', menuCta: 'View menu', travelCta: 'Getting here',
     route1: 'Boat to Naissaar', routeLinkAria: 'See Naissaar boat information on the Nicesaar website', routeLink: 'See boat information',

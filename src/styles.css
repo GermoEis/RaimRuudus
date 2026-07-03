@@ -535,36 +535,6 @@ textarea {
   background-size: cover;
 }
 
-.gallery-card-2 {
-  background:
-    linear-gradient(180deg, transparent, rgba(6, 56, 66, 0.86)),
-    linear-gradient(135deg, #183f35, #ba8f4e);
-}
-
-.gallery-card-3 {
-  background:
-    linear-gradient(180deg, transparent, rgba(6, 56, 66, 0.86)),
-    linear-gradient(135deg, #44786f, #efe2c6);
-}
-
-.gallery-card-4 {
-  background:
-    linear-gradient(180deg, transparent, rgba(6, 56, 66, 0.86)),
-    linear-gradient(135deg, #6f7f82, #0b6472);
-}
-
-.gallery-card-5 {
-  background:
-    linear-gradient(180deg, transparent, rgba(6, 56, 66, 0.86)),
-    linear-gradient(135deg, #334c49, #b9c5a6);
-}
-
-.gallery-card-6 {
-  background:
-    linear-gradient(180deg, transparent, rgba(6, 56, 66, 0.86)),
-    linear-gradient(135deg, #0b6472, #183f35);
-}
-
 .gallery-card h3 {
   margin: 0;
   font-size: 1.25rem;
@@ -946,12 +916,6 @@ textarea {
   font-weight: 850;
 }
 
-.map-placeholder {
-  min-height: 220px;
-  background:
-    linear-gradient(180deg, rgba(6, 56, 66, 0.16), rgba(6, 56, 66, 0.78)),
-    repeating-linear-gradient(45deg, #d8edf0 0 16px, #efe2c6 16px 32px);
-}
 
 .admin-note {
   display: flex;
@@ -2197,19 +2161,21 @@ textarea {
 .map-hero::after {
   content: '';
   position: absolute;
-  right: clamp(24px, 7vw, 126px);
-  top: 51%;
+  right: clamp(18px, 5vw, 96px);
+  top: 52%;
   z-index: -1;
-  width: min(36vw, 540px);
+  width: min(40vw, 560px);
   aspect-ratio: 900 / 1360;
-  background-image: url('/naissaar-hero-map.png');
+  background-image: url('./assets/naissaar-hero-island.png');
   background-repeat: no-repeat;
   background-position: center;
   background-size: contain;
-  opacity: 1;
-  transform: translateY(-50%) rotate(-7deg);
+  opacity: 0.22;
   pointer-events: none;
+  filter: saturate(0.95) contrast(0.98);
+  transform: translateY(-50%) rotate(-7deg);
 }
+
 .map-fish {
   width: min(100%, 560px);
   justify-self: center;
@@ -2227,8 +2193,8 @@ textarea {
   max-width: 960px;
   margin-top: 18px;
   color: var(--premium-ink);
-  font-size: clamp(4rem, 8.2vw, 8.7rem);
-  line-height: 0.88;
+  font-size: clamp(3.9rem, 7.4vw, 7.8rem);
+  line-height: 0.9;
   letter-spacing: 0;
   text-wrap: balance;
 }
@@ -2635,8 +2601,8 @@ textarea {
 
 .site-footer {
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) auto minmax(0, 0.9fr);
-  gap: clamp(24px, 4vw, 58px);
+  grid-template-columns: minmax(320px, 1.15fr) auto minmax(170px, 0.65fr);
+  gap: clamp(18px, 2vw, 32px);
   align-items: center;
   padding: clamp(42px, 7vw, 88px) clamp(28px, 7vw, 112px);
   color: rgba(255, 250, 240, 0.78);
@@ -2646,19 +2612,21 @@ textarea {
 
 .site-footer-brand {
   display: flex;
-  gap: 20px;
+  gap: clamp(16px, 2vw, 24px);
   align-items: center;
   min-width: 0;
 }
 
 .site-footer-brand img {
-  width: clamp(92px, 9vw, 132px);
+  box-sizing: content-box;
+  width: clamp(120px, 12vw, 170px);
   height: auto;
   flex: 0 0 auto;
-  padding: 10px;
+  padding: 18px 24px;
   border: 1px solid rgba(255, 250, 240, 0.12);
-  border-radius: 28px;
+  border-radius: 34px;
   background: rgba(255, 250, 240, 0.075);
+  filter: brightness(0) invert(1);
 }
 
 .site-footer strong {
@@ -2867,10 +2835,10 @@ textarea {
   }
 
   .map-hero::after {
-    top: 58%;
-    right: -10vw;
-    width: min(118vw, 720px);
-    opacity: 0.92;
+    top: 54%;
+    right: -22vw;
+    width: min(96vw, 560px);
+    opacity: 0.16;
   }
 
   .map-fish {
@@ -3103,6 +3071,43 @@ summary:focus-visible {
 }
 
 @media (max-width: 640px) {
+  .map-sidebar {
+    grid-template-columns: 1fr;
+    align-items: start;
+    gap: 14px;
+  }
+
+  .map-sidebar .alt-logo {
+    justify-self: start;
+    width: min(100%, 260px);
+  }
+
+  .map-sidebar p {
+    max-width: 100%;
+    margin: 0;
+  }
+
+  .language-toggle-sidebar {
+    width: min(100%, 260px);
+  }
+
+  .map-sidebar nav:not(.design-nav) {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+    gap: 8px;
+    overflow-x: visible;
+    padding-bottom: 0;
+  }
+
+  .map-sidebar nav:not(.design-nav) a {
+    min-width: 0;
+    padding: 0 10px;
+  }
+
+  .map-hero h1 {
+    font-size: clamp(3.2rem, 14vw, 4.7rem);
+  }
+
   .map-hero-actions {
     display: grid;
   }
