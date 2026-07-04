@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="et">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>Raim Ruudus</title>
+    <script>
+      (function () {
+        var basePath = '/RaimRuudus';
+        var path = window.location.pathname.replace(/\/+$/, '');
+        var target = basePath + '/';
+
+        if (path === '/en' || path === basePath + '/en') {
+          target = basePath + '/?lang=en';
+        }
+
+        window.location.replace(target + window.location.search + window.location.hash);
+      })();
+    </script>
+  </head>
+  <body>
+    <p>Redirecting to Raim Ruudus...</p>
+  </body>
+</html>

@@ -1,5 +1,3 @@
-export const nextQuiz = null;
-
 export const upcomingEvents = [];
 
 export const privateEventTypes = [

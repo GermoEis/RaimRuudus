@@ -5,10 +5,8 @@ import Section from './components/Section.jsx';
 import DrinksMenu from './components/DrinksMenu.jsx';
 import Exhibition from './components/Exhibition.jsx';
 import ContactForm from './components/ContactForm.jsx';
-import AdminPanel from './components/AdminPanel.jsx';
 import { IslandMapDesign, PosterDesign } from './components/AlternateDesigns.jsx';
 import Footer from './components/Footer.jsx';
-import { adminPreparationNotes, editableContentAreas } from './data/adminContent.js';
 import { loadEditableContent } from './data/contentStore.js';
 import { localizeContent, normalizeLanguage } from './data/language.js';
 
@@ -47,7 +45,7 @@ function MainDesign({ content, lang = 'et', onLanguageChange }) {
           title="Väike paik suure mere ääres"
           lead="Räim Ruudus on väike baar suure mere ääres, kus saab võtta aja maha, juua midagi head ja olla päriselt saarel."
         >
-          <div className="opening-strip" aria-label="Lahtioleku info">
+          <div className="opening-strip" id="kuidas-tulla" aria-label="Lahtioleku info">
             <div>
               <span className="opening-icon">Info</span>
               <strong>{siteConfig.openingInfo.title}</strong>
@@ -196,17 +194,6 @@ function MainDesign({ content, lang = 'et', onLanguageChange }) {
           </div>
         </Section>
 
-        <section className="admin-note" aria-label="Admin paneeli ettevalmistus">
-          <div>
-            <span>Admini valmisolek</span>
-            <p>{adminPreparationNotes.futureAdmin}</p>
-          </div>
-          <ul>
-            {editableContentAreas.map((area) => (
-              <li key={area}>{area}</li>
-            ))}
-          </ul>
-        </section>
       </main>
       <Footer siteConfig={siteConfig} lang={lang} />
     </>
@@ -311,6 +298,33 @@ function updateSeoHead(language, canonicalBase) {
   setLinkHref('link[rel="alternate"][hreflang="x-default"]', { rel: 'alternate', hreflang: 'x-default' }, etUrl);
 }
 
+const analyticsScriptId = 'raim-ruudus-analytics';
+
+function updateAnalytics(analytics = {}) {
+  const existingScript = document.getElementById(analyticsScriptId);
+  if (existingScript) existingScript.remove();
+
+  const provider = String(analytics.provider || 'none').toLowerCase();
+
+  if (provider === 'plausible' && analytics.domain) {
+    const script = document.createElement('script');
+    script.id = analyticsScriptId;
+    script.defer = true;
+    script.src = analytics.scriptUrl || 'https://plausible.io/js/script.js';
+    script.setAttribute('data-domain', analytics.domain);
+    document.head.appendChild(script);
+  }
+
+  if (provider === 'goatcounter' && analytics.scriptUrl) {
+    const script = document.createElement('script');
+    script.id = analyticsScriptId;
+    script.async = true;
+    script.src = 'https://gc.zgo.at/count.js';
+    script.setAttribute('data-goatcounter', analytics.scriptUrl);
+    document.head.appendChild(script);
+  }
+}
+
 function getInitialLanguage() {
   const params = new URLSearchParams(window.location.search);
   const fromUrl = normalizeLanguage(params.get('lang'));
@@ -332,9 +346,9 @@ function App() {
   const [lang, setLang] = useState(getInitialLanguage());
   const params = new URLSearchParams(window.location.search);
   const design = params.get('design');
-  const routePath = getRoutePath();
   const baseContent = loadEditableContent();
   const content = useMemo(() => localizeContent(baseContent, lang), [baseContent, lang]);
+  const analyticsConfig = content.siteConfig.analytics || {};
 
   function handleLanguageChange(nextLanguage) {
     const language = normalizeLanguage(nextLanguage);
@@ -351,17 +365,14 @@ function App() {
     const language = normalizeLanguage(lang);
     syncCurrentUrlWithLanguage(language);
     updateSeoHead(language, content.siteConfig.canonicalUrl);
+    updateAnalytics(analyticsConfig);
 
     try {
       window.localStorage.setItem(languageStorageKey, language);
     } catch {
       // Language persistence is optional.
     }
-  }, [lang, content.siteConfig.canonicalUrl]);
-
-  if (routePath === '/admin') {
-    return <AdminPanel />;
-  }
+  }, [lang, content.siteConfig.canonicalUrl, analyticsConfig.provider, analyticsConfig.domain, analyticsConfig.scriptUrl]);
 
   if (design === 'poster') {
     return <PosterDesign content={content} lang={lang} onLanguageChange={handleLanguageChange} />;

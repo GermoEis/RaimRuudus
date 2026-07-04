@@ -1,4 +1,3 @@
 User-agent: *
 Allow: /
-Disallow: /admin
 Sitemap: https://germoeis.github.io/RaimRuudus/sitemap.xml

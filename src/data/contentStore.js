@@ -1,5 +1,5 @@
 import { drinkCategories } from './drinks.js';
-import { nextQuiz, upcomingEvents } from './events.js';
+import { upcomingEvents } from './events.js';
 import { faqItems } from './faq.js';
 import { galleryItems } from './gallery.js';
 import { siteConfig } from './siteConfig.js';
@@ -8,7 +8,6 @@ export const contentStorageKey = 'raimRuudusEditableContent';
 
 export const defaultContent = {
   siteConfig,
-  nextQuiz,
   upcomingEvents,
   drinkCategories,
   faqItems,
@@ -53,6 +52,10 @@ export function mergeContent(savedContent = {}) {
       forms: {
         ...defaultContent.siteConfig.forms,
         ...(savedContent.siteConfig?.forms || {}),
+      },
+      analytics: {
+        ...defaultContent.siteConfig.analytics,
+        ...(savedContent.siteConfig?.analytics || {}),
       },
       social: {
         ...defaultContent.siteConfig.social,

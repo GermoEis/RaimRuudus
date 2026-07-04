@@ -1,33 +1,21 @@
 # Räim Ruudus koduleht
 
-React + Vite projekt Naissaarel asuvale väikesele baarile suure mere ääres Räim Ruudus.
+React + Vite projekt Naissaarel asuvale baarile Räim Ruudus.
 
-## Kõige lihtsam käivitamine Windowsis
+## Käivitamine
 
-Tee projektikaustas topeltklõps failil:
+Kõige lihtsam Windowsis:
 
 ```text
 kaivita.bat
 ```
 
-See fail paigaldab vajadusel sõltuvused, käivitab kodulehe arendusserveri ja avab brauseri automaatselt. Serveri sulgemiseks vajuta avanenud terminaliaknas `Ctrl+C`.
-
-## Käivitamine
+Käsitsi:
 
 ```bash
 pnpm install
 pnpm run dev
 ```
-
-## Disainivariandid
-
-Projektis on kolm eraldi vaadet:
-
-- põhidisain: `http://localhost:5173/`
-- plakatlik / ajakirjalik disain: `http://localhost:5173/?design=poster`
-- saarekaardi ja külgribaga disain: `http://localhost:5173/?design=kaart`
-
-Kui Vite näitab teist porti, näiteks `5174`, kasuta sama aadressi selle pordiga.
 
 Tootmisversiooni kontroll:
 
@@ -36,143 +24,115 @@ pnpm run build
 pnpm run preview
 ```
 
-Kui pnpm ei ole arvutis paigaldatud, saab kasutada ka npm-i:
+## Deploy
 
-```bash
-npm install
-npm run dev
-```
+Leht on seadistatud GitHub Pagesi jaoks. Deploy workflow asub failis `.github/workflows/deploy.yml`.
 
-## Kontaktmeili muutmine
+Praegune testseadistus kasutab GitHub Pagesi projektiaadressi:
 
-Kontaktmeil asub failis `src/data/siteConfig.js`.
+- avalik test-URL: `https://germoeis.github.io/RaimRuudus/`;
+- `vite.config.js` kasutab `base: '/RaimRuudus/'`;
+- canonical, sitemap ja robots URL-id viitavad GitHub Pagesi aadressile;
+- `public/CNAME` ei ole praegu kasutusel, et GitHub Pages ei suunaks custom domeenile.
 
-```js
-contactEmail: 'info@raimruudus.ee'
-```
+Kui domeen `www.raimruudus.ee` on ostetud ja GitHub Pagesis seadistatud, tuleb `public/CNAME` tagasi lisada, `vite.config.js` muuta `base: '/'` peale ning canonical/sitemap/robots URL-id viia custom domeenile.
 
-Muuda see aadressiks, kuhu peavad jõudma kontaktivormi ja viktoriini registreeringu kirjad.
+## Vaikimisi kujundus
 
-## Lahtiolekuaegade muutmine
+Vaikimisi avaleht on `IslandMapDesign` failis `src/components/AlternateDesigns.jsx`.
 
-Lahtioleku info asub failis `src/data/siteConfig.js` väljal `openingInfo`.
+Lisavaated arenduseks:
 
-Muuda tekste:
+- `/?design=poster`
+- `/?design=classic`
+- `/?design=tavaline`
 
-- `title`
-- `exhibition`
-- `appointment`
+## Kontakt ja vormid
 
-Neid kasutatakse avalehe infoplokis ja kontaktisektsioonis.
+Kontaktandmed ning vormi seadistus asuvad failis `src/data/siteConfig.js`.
 
-## Naissaarele tulemise info muutmine
-
-Laeva info asub failis `src/data/siteConfig.js` väljal `travel`.
-
-Seal saab muuta:
-
-- pealkirja `title`;
-- kirjeldust `text`;
-- Nicesaar linki `url`.
-
-Nupp "Vaata laeva infot" avab lingi uues aknas.
-
-## Uute sündmuste ja viktoriinide lisamine
-
-Järgmise viktoriini info asub failis `src/data/events.js`.
-
-Muuda välju:
-
-- `title`
-- `date`
-- `time`
-- `location`
-- `teamSize`
-- `description`
-
-Sündmuste kalendri "Tulekul" kaardid asuvad samas failis massiivis `upcomingEvents`.
-
-Igal sündmusel on:
-
-- `title`
-- `date`
-- `time`
-- `description`
-- `action`
-- `href`
-
-Kui lisad uue sündmuse, lisa uus objekt `upcomingEvents` massiivi. Nupp võib viidata näiteks `#viktoriinid` või `#kontakt`.
-
-## KKK vastuste muutmine
-
-Praktilise info / KKK küsimused asuvad failis `src/data/faq.js`.
-
-Muuda või lisa objekte kujul:
-
-```js
-{
-  question: 'Kas kaardiga saab maksta?',
-  answer: 'Jah, kaardiga saab maksta.'
-}
-```
-
-## Joogimenüü muutmine
-
-Joogimenüü kategooriad asuvad failis `src/data/drinks.js`.
-
-Igal kategoorial on:
-
-- `title`
-- `price`
-- `tags`
-- `description`
-- `items`
-
-Näide:
-
-```js
-{
-  title: 'Õlled',
-  price: 'alates 4 €',
-  tags: ['külm', 'saareõhtu'],
-  description: 'Kohalikud ja kergelt suvised valikud.',
-  items: ['Laagerõlu', 'IPA / pale ale']
-}
-```
-
-Praegu on menüü kujundatud baaritahvli stiilis. Kui soovid hiljem iga joogi eraldi hinnaga kuvada, võib `items` massiivi muuta objektideks ja täiendada `src/components/DrinksMenu.jsx` kuvamist.
-
-## Vormide praegune lahendus
-
-Projekt on seadistatud GitHub Pagesi jaoks, seega Netlify Forms ei ole aktiivne vormilahendus.
-Vormide konfiguratsioon asub failis `src/data/siteConfig.js`:
+Praegu on kontaktvorm seadistatud Formspree kaudu:
 
 ```js
 forms: {
-  provider: 'mailto',
-  formspreeEndpoint: '',
+  provider: 'formspree',
+  formspreeEndpoint: 'https://formspree.io/f/mzdlgjbq',
   debugLocalStorage: false,
+  contactFormName: 'contact',
 }
 ```
 
-Toetatud suunad:
+Formspree linked email peab olema Formspree keskkonnas kinnitatud ja notification/recipient seadetes aktiivne. Koodis olev endpoint ei ole salasõna.
 
-- `provider: 'mailto'` avab külastaja e-posti kliendi ja koostab kirja haldaja aadressile;
-- `provider: 'formspree'` saadab vormi Formspree endpointi, kui `formspreeEndpoint` on täidetud;
-- kui Formspree endpoint puudub, kasutatakse fallbackina `mailto` lahendust.
+Tootmisversioon ei salvesta kasutajate päringuid `localStorage`-isse. Arenduses salvestatakse debug-kirjeid ainult siis, kui `debugLocalStorage: true`.
 
-Tootmisversioon ei salvesta päris kasutajate sõnumeid `localStorage`-isse. Arenduses saab debug-salvestuse sisse lülitada ainult siis, kui `debugLocalStorage: true`.
+## Sisu muutmine
 
-Formspree kasutamiseks:
+Peamised sisufailid:
 
-1. loo Formspree vorm;
-2. kopeeri endpoint `formspreeEndpoint` väärtuseks;
-3. muuda `provider: 'formspree'`;
-4. testi vormi production buildis.
+- `src/data/siteConfig.js` - kontakt, domeen, lahtioleku info, laevainfo, analytics;
+- `src/data/islandCopy.js` - IslandMapDesign tekstid eesti ja inglise keeles;
+- `src/data/faq.js` - praktilise info küsimused ja vastused;
+- `src/data/drinks.js` - joogikategooriad;
+- `src/data/menu.js` - PDF-menüü failide viited.
 
-## Sisu ja piltide vahetamine
+## Menüüd
 
-Praegu on galeriid ehitatud visuaalsete placeholder-plokkidena. Kui päris fotod on olemas, lisa need näiteks `src/assets/` kausta ja asenda vastavad placeholderid `img` elementidega komponentides:
+Menüü kuvatakse PDF-failidena komponendis `src/components/MenuPreview.jsx`.
+Telefonis kasutatakse iOS-i PDF-embed lõikumise vältimiseks samadest PDF-idest renderdatud PNG eelvaateid.
 
-- `src/App.jsx` avalehe galerii jaoks;
-- `src/components/Exhibition.jsx` näituse galerii jaoks.
+Kasutusel olevad PDF-id:
+
+- `raim_ruudus_menu_et_page_1.pdf`
+- `raim_ruudus_menu_et_page_2.pdf`
+- `raim_ruudus_menu_en_page_1.pdf`
+- `raim_ruudus_menu_en_page_2.pdf`
+- `raim_ruudus_menüü.pdf`
+- `raim_ruudus_menu_en.pdf`
+
+Telefonivaate eelvaatepildid:
+
+- `public/menu-et-page-1.png`
+- `public/menu-et-page-2.png`
+- `public/menu-en-page-1.png`
+- `public/menu-en-page-2.png`
+
+## SEO ja jagamine
+
+Olulised failid:
+
+- `index.html` - meta title, description, Open Graph, Twitter card, structured data;
+- `public/sitemap.xml` - sitemap ja hreflang URL-id;
+- `public/robots.txt` - sitemap viide;
+- `public/og-image.jpg` - jagamispilt;
+- `public/favicon.svg` ja `public/apple-touch-icon.png` - lehe ikoonid.
+
+## Analytics
+
+Privaatsõbralik analytics on vaikimisi välja lülitatud.
+
+Seadistus asub `src/data/siteConfig.js` väljal `analytics`.
+
+Toetatud variandid:
+
+- `provider: 'none'`
+- `provider: 'plausible'`
+- `provider: 'goatcounter'`
+
+Plausible näide:
+
+```js
+analytics: {
+  provider: 'plausible',
+  domain: 'www.raimruudus.ee',
+  scriptUrl: '',
+}
+```
+
+## Enne avaldamist kontrolli käsitsi
+
+- Formspree päris saatmine ja linked email teavitus.
+- GitHub Pages custom domain ja DNS.
+- PDF-menüü iPhone/Safari brauseris.
+- Facebook/Messenger/LinkedIn jagamise eelvaade.
+- `pnpm run build`.

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Raim Ruudus">
+  <rect width="64" height="64" rx="14" fill="#12372f"/>
+  <path d="M12 34c8-11 24-15 39-4l5-7v20l-5-7c-15 11-31 7-39-4z" fill="#f8f3e7"/>
+  <circle cx="43" cy="31" r="2.4" fill="#12372f"/>
+  <path d="M24 26c-3 4-3 8 0 12" fill="none" stroke="#0b6472" stroke-width="3" stroke-linecap="round"/>
+</svg>

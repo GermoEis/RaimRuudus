@@ -9,6 +9,7 @@ const copy = {
     pdfAria: 'Ava Räim Ruudus menüü PDF uues aknas',
     pdfTitle: 'Räim Ruudus menüü PDF',
     pageTitle: 'Räim Ruudus menüü PDF, leht',
+    pageImageAlt: 'Räim Ruudus menüü leht',
   },
   en: {
     aria: 'Räim Ruudus menu and price list',
@@ -18,6 +19,7 @@ const copy = {
     pdfAria: 'Open the Räim Ruudus menu PDF in a new window',
     pdfTitle: 'Räim Ruudus menu PDF',
     pageTitle: 'Räim Ruudus menu PDF, page',
+    pageImageAlt: 'Räim Ruudus menu page',
   },
 };
 
@@ -53,6 +55,20 @@ function MenuPreview({ assets, compact = false, lang = 'et' }) {
           );
         })}
       </div>
+      {activeAssets.pageImages?.length > 0 && (
+        <div className="menu-preview-images" aria-label={activeCopy.pdfTitle}>
+          {activeAssets.pageImages.map((pageImage, index) => {
+            const page = index + 1;
+            const pagePdf = activeAssets.pages[index] || activeAssets.pdf;
+
+            return (
+              <a className="menu-preview-image-link" href={pagePdf} target="_blank" rel="noreferrer" key={page}>
+                <img src={pageImage} alt={`${activeCopy.pageImageAlt} ${page}`} loading="lazy" />
+              </a>
+            );
+          })}
+        </div>
+      )}
     </section>
   );
 }

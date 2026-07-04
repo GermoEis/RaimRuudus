@@ -21,6 +21,11 @@ export const siteConfig = {
     debugLocalStorage: false,
     contactFormName: 'contact',
   },
+  analytics: {
+    provider: 'none',
+    domain: '',
+    scriptUrl: '',
+  },
   social: {
     facebook: 'https://www.facebook.com/raimruudus/',
     instagram: 'https://www.instagram.com/raimruudus/',
