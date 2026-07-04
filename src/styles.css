@@ -2170,9 +2170,9 @@ textarea {
   background-repeat: no-repeat;
   background-position: center;
   background-size: contain;
-  opacity: 0.22;
+  opacity: 0.18;
   pointer-events: none;
-  filter: saturate(0.95) contrast(0.98);
+  filter: grayscale(0.18) sepia(0.12) saturate(0.62) contrast(0.94) brightness(1.06);
   transform: translateY(-50%) rotate(-7deg);
 }
 
@@ -2838,7 +2838,7 @@ textarea {
     top: 54%;
     right: -22vw;
     width: min(96vw, 560px);
-    opacity: 0.16;
+    opacity: 0.12;
   }
 
   .map-fish {
@@ -3138,9 +3138,13 @@ summary:focus-visible {
   box-shadow: 0 10px 28px rgba(16, 22, 20, 0.08);
 }
 
-.language-toggle button {
+.language-toggle button,
+.language-toggle a {
   min-width: 44px;
   min-height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   border: 0;
   border-radius: 999px;
   color: rgba(16, 22, 20, 0.68);
@@ -3152,12 +3156,15 @@ summary:focus-visible {
 }
 
 .language-toggle button:hover,
-.language-toggle button:focus-visible {
+.language-toggle button:focus-visible,
+.language-toggle a:hover,
+.language-toggle a:focus-visible {
   color: var(--premium-ink);
   transform: translateY(-1px);
 }
 
-.language-toggle button.active {
+.language-toggle button.active,
+.language-toggle a.active {
   color: #fffaf0;
   background: var(--premium-green);
 }

@@ -214,11 +214,109 @@ function MainDesign({ content, lang = 'et', onLanguageChange }) {
 }
 
 const languageStorageKey = 'raimRuudusLanguage';
+const defaultCanonicalUrl = 'https://germoeis.github.io/RaimRuudus/';
+
+const pageMeta = {
+  et: {
+    title: 'Räim Ruudus | Naissaare baar, joogid, näitus ja sündmused',
+    description: 'Räim Ruudus on Naissaare väike baar suure mere ääres: joogid, menüü, näitus Meri tõi ja eraüritused.',
+    locale: 'et_EE',
+  },
+  en: {
+    title: 'Räim Ruudus | Naissaar bar, drinks, exhibition and private events',
+    description: 'Räim Ruudus is a small seaside bar on Naissaar with drinks, a menu, the Meri tõi exhibition and private events.',
+    locale: 'en_US',
+  },
+};
+
+function normalizeCanonicalBase(url = defaultCanonicalUrl) {
+  const base = String(url || defaultCanonicalUrl).trim();
+  return base.endsWith('/') ? base : `${base}/`;
+}
+
+function getAbsoluteLanguageUrl(language = 'et', canonicalBase = defaultCanonicalUrl) {
+  const url = new URL(normalizeCanonicalBase(canonicalBase));
+  if (normalizeLanguage(language) === 'en') {
+    url.searchParams.set('lang', 'en');
+  } else {
+    url.searchParams.delete('lang');
+  }
+  return url.toString();
+}
+
+function getCurrentLanguageUrl(language = 'et') {
+  const url = new URL(window.location.href);
+  if (normalizeLanguage(language) === 'en') {
+    url.searchParams.set('lang', 'en');
+  } else {
+    url.searchParams.delete('lang');
+  }
+  return `${url.pathname}${url.search}${url.hash}`;
+}
+
+function syncCurrentUrlWithLanguage(language = 'et') {
+  try {
+    if (getRoutePath() === '/en') return;
+
+    const normalized = normalizeLanguage(language);
+    const currentLangParam = new URLSearchParams(window.location.search).get('lang');
+    if ((normalized === 'en' && currentLangParam !== 'en') || (normalized === 'et' && currentLangParam)) {
+      window.history.replaceState(null, '', getCurrentLanguageUrl(normalized));
+    }
+  } catch {
+    // URL sync is progressive enhancement for shareable language links.
+  }
+}
+
+function getRoutePath() {
+  const path = window.location.pathname.replace(/\/$/, '') || '/';
+  const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
+  return basePath && path.startsWith(basePath) ? path.slice(basePath.length) || '/' : path;
+}
+
+function setMetaContent(selector, value) {
+  const element = document.querySelector(selector);
+  if (element) element.setAttribute('content', value);
+}
+
+function setLinkHref(selector, attributes, href) {
+  let element = document.querySelector(selector);
+  if (!element) {
+    element = document.createElement('link');
+    Object.entries(attributes).forEach(([key, value]) => element.setAttribute(key, value));
+    document.head.appendChild(element);
+  }
+  element.setAttribute('href', href);
+}
+
+function updateSeoHead(language, canonicalBase) {
+  const activeMeta = pageMeta[normalizeLanguage(language)] || pageMeta.et;
+  const etUrl = getAbsoluteLanguageUrl('et', canonicalBase);
+  const enUrl = getAbsoluteLanguageUrl('en', canonicalBase);
+  const pageUrl = normalizeLanguage(language) === 'en' ? enUrl : etUrl;
+
+  document.documentElement.lang = normalizeLanguage(language) === 'en' ? 'en' : 'et';
+  document.title = activeMeta.title;
+  setMetaContent('meta[name="description"]', activeMeta.description);
+  setMetaContent('meta[property="og:locale"]', activeMeta.locale);
+  setMetaContent('meta[property="og:title"]', activeMeta.title);
+  setMetaContent('meta[property="og:description"]', activeMeta.description);
+  setMetaContent('meta[property="og:url"]', pageUrl);
+  setMetaContent('meta[name="twitter:title"]', activeMeta.title);
+  setMetaContent('meta[name="twitter:description"]', activeMeta.description);
+
+  setLinkHref('link[rel="canonical"]', { rel: 'canonical' }, pageUrl);
+  setLinkHref('link[rel="alternate"][hreflang="et"]', { rel: 'alternate', hreflang: 'et' }, etUrl);
+  setLinkHref('link[rel="alternate"][hreflang="en"]', { rel: 'alternate', hreflang: 'en' }, enUrl);
+  setLinkHref('link[rel="alternate"][hreflang="x-default"]', { rel: 'alternate', hreflang: 'x-default' }, etUrl);
+}
 
 function getInitialLanguage() {
   const params = new URLSearchParams(window.location.search);
   const fromUrl = normalizeLanguage(params.get('lang'));
   if (params.get('lang')) return fromUrl;
+
+  if (getRoutePath() === '/en') return 'en';
 
   try {
     const saved = window.localStorage.getItem(languageStorageKey);
@@ -234,39 +332,32 @@ function App() {
   const [lang, setLang] = useState(getInitialLanguage());
   const params = new URLSearchParams(window.location.search);
   const design = params.get('design');
-  const path = window.location.pathname.replace(/\/$/, '') || '/';
-  const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
-  const routePath = basePath && path.startsWith(basePath) ? path.slice(basePath.length) || '/' : path;
+  const routePath = getRoutePath();
   const baseContent = loadEditableContent();
   const content = useMemo(() => localizeContent(baseContent, lang), [baseContent, lang]);
 
   function handleLanguageChange(nextLanguage) {
-    setLang(normalizeLanguage(nextLanguage));
+    const language = normalizeLanguage(nextLanguage);
+    setLang(language);
+
+    try {
+      window.history.replaceState(null, '', getCurrentLanguageUrl(language));
+    } catch {
+      // URL updates are only for shareable language links.
+    }
   }
 
   useEffect(() => {
     const language = normalizeLanguage(lang);
-    document.documentElement.lang = language === 'en' ? 'en' : 'et';
-    document.title = language === 'en'
-      ? 'R\u00e4im Ruudus | Naissaar bar, drinks, exhibition and private events'
-      : 'R\u00e4im Ruudus | Naissaare baar, joogid, n\u00e4itus ja s\u00fcndmused';
-
-    const description = document.querySelector('meta[name="description"]');
-    if (description) {
-      description.setAttribute(
-        'content',
-        language === 'en'
-          ? 'R\u00e4im Ruudus is a small seaside bar on Naissaar with drinks, a menu, the Meri t\u00f5i exhibition and private events.'
-          : 'R\u00e4im Ruudus on Naissaare v\u00e4ike baar suure mere \u00e4\u00e4res: joogid, men\u00fc\u00fc, n\u00e4itus Meri t\u00f5i ja era\u00fcritused.',
-      );
-    }
+    syncCurrentUrlWithLanguage(language);
+    updateSeoHead(language, content.siteConfig.canonicalUrl);
 
     try {
       window.localStorage.setItem(languageStorageKey, language);
     } catch {
       // Language persistence is optional.
     }
-  }, [lang]);
+  }, [lang, content.siteConfig.canonicalUrl]);
 
   if (routePath === '/admin') {
     return <AdminPanel />;

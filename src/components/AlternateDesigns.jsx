@@ -34,7 +34,7 @@ function LogoBlock({ className = '' }) {
   );
 }
 
-export function PosterDesign({ content = defaultContent }) {
+export function PosterDesign({ content = defaultContent, lang = 'et' }) {
   const { siteConfig, drinkCategories } = content;
 
   return (
