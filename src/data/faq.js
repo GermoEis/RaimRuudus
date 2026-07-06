@@ -5,7 +5,7 @@ export const faqItems = [
   },
   {
     question: 'Kas lapsed on oodatud?',
-    answer: 'Jah, lapsed on oodatud. Näitus "Meri tõi" on külastajatele tasuta.',
+    answer: 'Jah, lapsed on oodatud.',
   },
   {
     question: 'Kas koeraga võib tulla?',

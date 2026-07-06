@@ -14,6 +14,11 @@ export const siteConfig = {
     title: 'Kuidas Naissaarele tulla',
     text: 'Naissaarele saab laevaga. Kontrolli väljumisaegu ja piletiinfot enne tulekut, sest saare elu käib mereilma ja hooajaliste graafikute rütmis.',
     url: 'https://nicesaar.eu/',
+    links: [
+      { label: 'Nicesaar', url: 'https://nicesaar.eu/' },
+      { label: 'Monica', url: 'https://monica.ee/soidugraafik-naissaarele/', enUrl: 'https://monica.ee/en/naissaar-ferry-timetable/' },
+      { label: 'Sunlines', url: 'https://sunlines.ee/', enUrl: 'https://sunlines.ee/en/' },
+    ],
   },
   forms: {
     provider: 'formspree',

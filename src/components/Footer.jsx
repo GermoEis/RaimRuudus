@@ -6,12 +6,14 @@ const copy = {
     aria: 'Jaluse lingid', 
     contact: 'Kontakt', 
     island: 'Naissaar', 
+    socialPrompt: 'J\u00e4lgi meid sotsiaalmeedias',
     rights: 'K\u00f5ik \u00f5igused kaitstud.'
   },
   en: { 
     aria: 'Footer links', 
     contact: 'Contact', 
     island: 'Naissaar', 
+    socialPrompt: 'Follow us on social media',
     rights: 'All rights reserved.'
   },
 };
@@ -30,11 +32,14 @@ function Footer({ siteConfig = defaultSiteConfig, contactHref = '#kontakt', lang
         </div>
       </div>
 
-      <nav className="site-footer-links" aria-label={activeCopy.aria}>
-        <a href={config?.social?.facebook} target="_blank" rel="noreferrer">Facebook</a>
-        <a href={config?.social?.instagram} target="_blank" rel="noreferrer">Instagram</a>
-        <a href={contactHref}>{activeCopy.contact}</a>
-      </nav>
+      <div className="site-footer-social">
+        <p>{activeCopy.socialPrompt}</p>
+        <nav className="site-footer-links" aria-label={activeCopy.aria}>
+          <a href={config?.social?.facebook} target="_blank" rel="noreferrer">Facebook</a>
+          <a href={config?.social?.instagram} target="_blank" rel="noreferrer">Instagram</a>
+          <a href={contactHref}>{activeCopy.contact}</a>
+        </nav>
+      </div>
 
       <div className="site-footer-meta">
         <span>{activeCopy.island}</span>

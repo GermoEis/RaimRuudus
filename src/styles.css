@@ -1282,6 +1282,7 @@ textarea {
 }
 
 .map-hero,
+.map-about,
 .map-route,
 .map-bar,
 .map-events,
@@ -1667,6 +1668,17 @@ textarea {
   gap: 16px;
 }
 
+.menu-preview-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.menu-preview-actions .button {
+  white-space: nowrap;
+}
+
 .menu-preview-heading h3,
 .menu-preview-heading p {
   margin: 0;
@@ -1834,6 +1846,7 @@ textarea {
 .map-bar,
 .map-events,
 .map-practical,
+.map-lost-found,
 .map-contact {
   padding: clamp(58px, 7vw, 112px);
 }
@@ -1944,6 +1957,36 @@ textarea {
   text-wrap: balance;
 }
 
+.map-about {
+  background: #fffaf0;
+  border-top: 1px solid var(--premium-line);
+}
+
+.map-about span {
+  color: rgba(18, 55, 47, 0.66);
+  font-size: 0.78rem;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.map-about h2 {
+  max-width: 860px;
+  margin: 14px 0 24px;
+  color: var(--premium-ink);
+  font-size: clamp(2rem, 3.7vw, 4.1rem);
+  line-height: 0.96;
+  letter-spacing: 0;
+}
+
+.map-about p {
+  max-width: 900px;
+  margin: 0;
+  color: rgba(16, 22, 20, 0.68);
+  font-size: clamp(1.02rem, 1.35vw, 1.28rem);
+  line-height: 1.75;
+}
+
 .map-route {
   position: relative;
   gap: clamp(18px, 2.4vw, 30px);
@@ -2023,6 +2066,28 @@ textarea {
 .form-note {
   color: rgba(16, 22, 20, 0.62);
   line-height: 1.72;
+}
+
+.map-route-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.map-route-phones {
+  display: grid;
+  gap: 4px;
+  color: rgba(16, 22, 20, 0.7);
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.map-route .map-route-phones span {
+  color: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
 }
 
 .poster-info-card a,
@@ -2169,12 +2234,14 @@ textarea {
 }
 
 .map-event-board {
-  grid-template-columns: minmax(360px, 0.9fr) minmax(0, 1fr);
+  grid-template-columns: 1fr;
   gap: clamp(24px, 4vw, 54px);
   margin-top: clamp(34px, 4.5vw, 60px);
 }
 
 .map-event-board > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 18px;
 }
 
@@ -2233,6 +2300,36 @@ textarea {
 
 .map-practical summary:focus-visible {
   color: var(--premium-teal);
+}
+
+.map-lost-found {
+  background: #fffaf0;
+  border-bottom: 1px solid var(--premium-line);
+}
+
+.map-lost-found span {
+  color: rgba(18, 55, 47, 0.66);
+  font-size: 0.78rem;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.map-lost-found h2 {
+  max-width: 860px;
+  margin: 14px 0 18px;
+  color: var(--premium-ink);
+  font-size: clamp(2rem, 3.4vw, 3.8rem);
+  line-height: 0.98;
+  letter-spacing: 0;
+}
+
+.map-lost-found p {
+  max-width: 760px;
+  margin: 0;
+  color: rgba(16, 22, 20, 0.68);
+  font-size: clamp(1rem, 1.25vw, 1.2rem);
+  line-height: 1.72;
 }
 
 .map-contact {
@@ -2351,6 +2448,20 @@ textarea {
   margin: 10px 0 0;
   color: rgba(255, 250, 240, 0.64);
   line-height: 1.62;
+}
+
+.site-footer-social {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+}
+
+.site-footer-social p {
+  margin: 0;
+  color: rgba(255, 250, 240, 0.7);
+  font-size: 0.95rem;
+  font-weight: 800;
+  text-align: center;
 }
 
 .site-footer-links {
@@ -2474,6 +2585,10 @@ textarea {
   }
 
   .map-event-board {
+    grid-template-columns: 1fr;
+  }
+
+  .map-event-board > div {
     grid-template-columns: 1fr;
   }
 
@@ -2642,6 +2757,7 @@ textarea {
   .map-bar,
   .map-events,
   .map-practical,
+  .map-lost-found,
   .map-contact {
     padding: 36px 18px;
   }
@@ -2676,6 +2792,12 @@ textarea {
   .menu-preview-heading {
     display: grid;
     align-items: start;
+  }
+
+  .menu-preview-actions {
+    display: grid;
+    justify-content: stretch;
+    width: 100%;
   }
 
   .form-grid {

@@ -76,9 +76,6 @@ export function PosterDesign({ content = defaultContent, lang = 'et' }) {
           <div className="poster-section-title">
             <span>Baar</span>
             <h2>Joogitahvel</h2>
-            <a className="poster-menu-link" href={menuAssets.pdf} target="_blank" rel="noreferrer">
-              Ava täismenüü PDF
-            </a>
           </div>
           <div className="poster-menu-list">
             {drinkCategories.map((category) => (
@@ -159,6 +156,13 @@ export function IslandMapDesign({ content = defaultContent, lang = 'et', onLangu
   const { siteConfig, faqItems } = content;
   const copy = islandCopy[lang] || islandCopy.et;
   const activeMenuAssets = getMenuAssets(lang);
+  const transportLinks = (siteConfig.travel.links?.length
+    ? siteConfig.travel.links
+    : [{ label: copy.routeLink, url: siteConfig.travel.url, ariaLabel: copy.routeLinkAria }]
+  ).map((link) => ({
+    ...link,
+    url: lang === 'en' && link.enUrl ? link.enUrl : link.url,
+  }));
 
   return (
     <div className="map-design">
@@ -167,11 +171,12 @@ export function IslandMapDesign({ content = defaultContent, lang = 'et', onLangu
         <p>{copy.sidebarText}</p>
         <LanguageToggle lang={lang} onLanguageChange={onLanguageChange} className="language-toggle-sidebar" />
         <nav aria-label={copy.navAria}>
-          <a href="#map-start">{copy.nav[0]}</a>
+          <a href="#map-about">{copy.nav[0]}</a>
           <a href="#map-route">{copy.nav[1]}</a>
           <a href="#map-bar">{copy.nav[2]}</a>
           <a href="#map-events">{copy.nav[3]}</a>
-          <a href="#map-contact">{copy.nav[4]}</a>
+          <a href="#map-lost-found">{copy.nav[4]}</a>
+          <a href="#map-contact">{copy.nav[5]}</a>
         </nav>
       </aside>
 
@@ -189,23 +194,34 @@ export function IslandMapDesign({ content = defaultContent, lang = 'et', onLangu
           </div>
         </section>
 
+        <section className="map-about" id="map-about">
+          <span>{copy.label}</span>
+          <h2>{copy.aboutTitle}</h2>
+          <p>{copy.aboutText}</p>
+        </section>
+
         <section className="map-route" id="map-route">
           <article>
-            <span>01</span>
             <h2>{copy.route1}</h2>
             <p>{siteConfig.travel.text}</p>
-            <a href={siteConfig.travel.url} target="_blank" rel="noreferrer" aria-label={copy.routeLinkAria}>
-              {copy.routeLink}
-            </a>
+            <div className="map-route-links" role="group" aria-label={copy.routeLinkAria}>
+              {transportLinks.map((link) => (
+                <a href={link.url} target="_blank" rel="noreferrer" aria-label={link.ariaLabel || link.label} key={link.url}>
+                  {link.label}
+                </a>
+              ))}
+            </div>
           </article>
           <article>
-            <span>02</span>
             <h2>{copy.route2}</h2>
-            <p>{siteConfig.openingInfo.exhibition}</p>
-            <p>{siteConfig.openingInfo.appointment}</p>
+            <p>{copy.route2Text}</p>
+            <div className="map-route-phones" aria-label={copy.route2PhonesAria}>
+              {copy.route2Phones.map((phone) => (
+                <span key={phone}>{phone}</span>
+              ))}
+            </div>
           </article>
           <article>
-            <span>03</span>
             <h2>{copy.route3}</h2>
             <p>{copy.route3Text}</p>
             <a href="#map-contact">{copy.visitLink}</a>
@@ -216,9 +232,6 @@ export function IslandMapDesign({ content = defaultContent, lang = 'et', onLangu
           <div className="map-heading">
             <span>{copy.barLabel}</span>
             <h2>{copy.menuTitle}</h2>
-            <a className="map-menu-pdf" href={activeMenuAssets.pdf} target="_blank" rel="noreferrer" aria-label={copy.menuPdfAria}>
-              {copy.menuPdf}
-            </a>
           </div>
           <MenuPreview assets={activeMenuAssets} lang={lang} />
         </section>
@@ -261,6 +274,12 @@ export function IslandMapDesign({ content = defaultContent, lang = 'et', onLangu
           ))}
         </section>
 
+        <section className="map-lost-found" id="map-lost-found">
+          <span>{copy.lostFoundLabel}</span>
+          <h2>{copy.lostFoundTitle}</h2>
+          <p>{copy.lostFoundText}</p>
+        </section>
+
         <section className="map-contact" id="map-contact">
           <div className="map-heading">
             <span>{copy.contactLabel}</span>
@@ -292,17 +311,6 @@ export function IslandMapDesign({ content = defaultContent, lang = 'et', onLangu
               <div>
                 <span>{copy.goodToKnow}</span>
                 <p>{copy.goodToKnowText}</p>
-              </div>
-              <div className="map-contact-links">
-                <a href={siteConfig.social.facebook} target="_blank" rel="noreferrer" aria-label="Räim Ruudus Facebook">
-                  Facebook
-                </a>
-                <a href={siteConfig.social.instagram} target="_blank" rel="noreferrer" aria-label="Räim Ruudus Instagram">
-                  Instagram
-                </a>
-                <a href={siteConfig.travel.url} target="_blank" rel="noreferrer" aria-label={copy.ferryInfo}>
-                  {copy.ferryInfo}
-                </a>
               </div>
             </aside>
           </div>

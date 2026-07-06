@@ -4,9 +4,10 @@ const copy = {
   et: {
     aria: 'Räim Ruudus menüü ja hinnakiri',
     eyebrow: 'Menüü / hinnakiri',
-    title: 'Vaata menüüd kohe siin lehel',
-    pdfButton: 'Ava PDFina',
+    pdfButton: 'Men\u00fc\u00fc',
     pdfAria: 'Ava Räim Ruudus menüü PDF uues aknas',
+    cocktailButton: 'Kokteilikaart',
+    cocktailAria: 'Ava Räim Ruudus kokteilikaart uues aknas',
     pdfTitle: 'Räim Ruudus menüü PDF',
     pageTitle: 'Räim Ruudus menüü PDF, leht',
     pageImageAlt: 'Räim Ruudus menüü leht',
@@ -14,9 +15,10 @@ const copy = {
   en: {
     aria: 'Räim Ruudus menu and price list',
     eyebrow: 'Menu / price list',
-    title: 'View the menu directly on this page',
-    pdfButton: 'Open PDF',
+    pdfButton: 'Menu',
     pdfAria: 'Open the Räim Ruudus menu PDF in a new window',
+    cocktailButton: 'Cocktail card',
+    cocktailAria: 'Open the Räim Ruudus cocktail card in a new window',
     pdfTitle: 'Räim Ruudus menu PDF',
     pageTitle: 'Räim Ruudus menu PDF, page',
     pageImageAlt: 'Räim Ruudus menu page',
@@ -32,11 +34,17 @@ function MenuPreview({ assets, compact = false, lang = 'et' }) {
       <div className="menu-preview-heading">
         <div>
           <p className="eyebrow">{activeCopy.eyebrow}</p>
-          <h3>{activeCopy.title}</h3>
         </div>
-        <a className="button button-secondary" href={activeAssets.pdf} target="_blank" rel="noreferrer" aria-label={activeCopy.pdfAria}>
-          {activeCopy.pdfButton}
-        </a>
+        <div className="menu-preview-actions">
+          <a className="button button-secondary" href={activeAssets.pdf} target="_blank" rel="noreferrer" aria-label={activeCopy.pdfAria}>
+            {activeCopy.pdfButton}
+          </a>
+          {activeAssets.cocktailPdf && (
+            <a className="button button-secondary" href={activeAssets.cocktailPdf} target="_blank" rel="noreferrer" aria-label={activeCopy.cocktailAria}>
+              {activeCopy.cocktailButton}
+            </a>
+          )}
+        </div>
       </div>
       <div className="menu-preview-documents" aria-label={activeCopy.pdfTitle}>
         {activeAssets.pages.map((pagePdf, index) => {

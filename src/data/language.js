@@ -24,7 +24,7 @@ export const englishSiteCopy = {
 
 export const englishFaqItems = [
   { question: 'Can I pay by card?', answer: 'Yes, card payment is available. When visiting a small island, it is still worth bringing a little cash just in case.' },
-  { question: 'Are children welcome?', answer: 'Yes, children are welcome. The "Meri t\u00f5i" exhibition is free for visitors.' },
+  { question: 'Are children welcome?', answer: 'Yes, children are welcome.' },
   { question: 'Can I come with a dog?', answer: 'Yes, calm four-legged companions are welcome. Please be considerate of other guests and the island environment.' },
   { question: 'Should groups book in advance?', answer: 'Smaller groups can come without prior notice. For a larger group or special request, please write ahead so we can prepare better.' },
   { question: 'When is the exhibition open?', answer: 'The "Meri t\u00f5i" exhibition is open during bar opening hours. Visits can also be arranged by phone or email if needed.' },
