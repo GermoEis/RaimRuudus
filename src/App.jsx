@@ -5,9 +5,10 @@ import Section from './components/Section.jsx';
 import DrinksMenu from './components/DrinksMenu.jsx';
 import Exhibition from './components/Exhibition.jsx';
 import ContactForm from './components/ContactForm.jsx';
+import AdminPanel from './components/AdminPanel.jsx';
 import { IslandMapDesign, PosterDesign } from './components/AlternateDesigns.jsx';
 import Footer from './components/Footer.jsx';
-import { loadEditableContent } from './data/contentStore.js';
+import { loadEditableContent, loadRemoteContent, saveEditableContent } from './data/contentStore.js';
 import { localizeContent, normalizeLanguage } from './data/language.js';
 
 const quickLinks = [
@@ -255,7 +256,20 @@ function syncCurrentUrlWithLanguage(language = 'et') {
   }
 }
 
+function hasSupabaseAuthHash() {
+  if (!window.location.hash) return false;
+  const params = new URLSearchParams(window.location.hash.slice(1));
+  return Boolean(params.get('access_token'));
+}
+
 function getRoutePath() {
+  const routedPath = new URLSearchParams(window.location.search).get('route');
+
+  if (routedPath) {
+    const route = routedPath.startsWith('/') ? routedPath : `/${routedPath}`;
+    return route.replace(/\/$/, '') || '/';
+  }
+
   const path = window.location.pathname.replace(/\/$/, '') || '/';
   const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
   return basePath && path.startsWith(basePath) ? path.slice(basePath.length) || '/' : path;
@@ -344,9 +358,9 @@ function getInitialLanguage() {
 
 function App() {
   const [lang, setLang] = useState(getInitialLanguage());
+  const [baseContent, setBaseContent] = useState(() => loadEditableContent());
   const params = new URLSearchParams(window.location.search);
   const design = params.get('design');
-  const baseContent = loadEditableContent();
   const content = useMemo(() => localizeContent(baseContent, lang), [baseContent, lang]);
   const analyticsConfig = content.siteConfig.analytics || {};
 
@@ -362,6 +376,25 @@ function App() {
   }
 
   useEffect(() => {
+    let isMounted = true;
+
+    loadRemoteContent()
+      .then((remoteContent) => {
+        if (isMounted) {
+          setBaseContent(remoteContent);
+          saveEditableContent(remoteContent);
+        }
+      })
+      .catch(() => {
+        // Static content remains the fallback if Supabase is unavailable or not initialized.
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  useEffect(() => {
     const language = normalizeLanguage(lang);
     syncCurrentUrlWithLanguage(language);
     updateSeoHead(language, content.siteConfig.canonicalUrl);
@@ -373,6 +406,10 @@ function App() {
       // Language persistence is optional.
     }
   }, [lang, content.siteConfig.canonicalUrl, analyticsConfig.provider, analyticsConfig.domain, analyticsConfig.scriptUrl]);
+
+  if (getRoutePath() === '/admin' || hasSupabaseAuthHash()) {
+    return <AdminPanel fallbackContent={baseContent} />;
+  }
 
   if (design === 'poster') {
     return <PosterDesign content={content} lang={lang} onLanguageChange={handleLanguageChange} />;

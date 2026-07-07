@@ -9,6 +9,21 @@
     />
     <meta name="robots" content="index, follow" />
     <meta name="theme-color" content="#12372f" />
+    <script>
+      (function () {
+        if (!window.location.hash || window.location.hash.indexOf('access_token=') === -1) return;
+
+        var params = new URLSearchParams(window.location.search);
+        if (params.get('route')) return;
+
+        params.set('route', '/admin');
+        window.history.replaceState(
+          null,
+          '',
+          window.location.pathname + '?' + params.toString() + window.location.hash
+        );
+      })();
+    </script>
 
     <link rel="canonical" href="https://www.raimruudus.ee/" />
     <link rel="alternate" hreflang="et" href="https://www.raimruudus.ee/" />

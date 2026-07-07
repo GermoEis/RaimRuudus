@@ -6,8 +6,8 @@ import { drinkCategories } from '../data/drinks.js';
 import { faqItems } from '../data/faq.js';
 import { siteConfig } from '../data/siteConfig.js';
 import logo from '../assets/raim-ruudus-logo-transparent.png';
-import fish from '../assets/raim-ruudus-fish.png';
-import { defaultContent } from '../data/contentStore.js';
+import heroFish from '../assets/raim-ruudus-hero-fish.png';
+import { defaultContent, getLocalizedField } from '../data/contentStore.js';
 import { getMenuAssets, menuAssets } from '../data/menu.js';
 import { islandCopy } from '../data/islandCopy.js';
 
@@ -31,6 +31,28 @@ function LogoBlock({ className = '' }) {
     <a className={`alt-logo ${className}`} href={homeHref} aria-label="Räim Ruudus avaleht">
       <img src={logo} alt="Räim Ruudus" />
     </a>
+  );
+}
+
+function EditableText({ as: Tag = 'span', value, editable = false, multiline = false, onChange, className = '' }) {
+  if (!editable) {
+    return <Tag className={className}>{value}</Tag>;
+  }
+
+  return (
+    <Tag
+      className={`${className} admin-inline-editable`.trim()}
+      data-editable-text="true"
+      onDoubleClick={(event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        onChange?.(value || '', { openEditor: true, multiline });
+      }}
+      tabIndex={0}
+      title="Topeltklõps muutmiseks"
+    >
+      {value}
+    </Tag>
   );
 }
 
@@ -152,10 +174,19 @@ export function PosterDesign({ content = defaultContent, lang = 'et' }) {
   );
 }
 
-export function IslandMapDesign({ content = defaultContent, lang = 'et', onLanguageChange }) {
+export function IslandMapDesign({ content = defaultContent, lang = 'et', onLanguageChange, onTextEdit }) {
   const { siteConfig, faqItems } = content;
-  const copy = islandCopy[lang] || islandCopy.et;
+  const copySource = content.islandCopy || islandCopy;
+  const copy = copySource[lang] || copySource.et || islandCopy.et;
   const activeMenuAssets = getMenuAssets(lang);
+  const navSections = Array.isArray(content.navSections)
+    ? content.navSections
+    : defaultContent.navSections;
+  const visibleSections = navSections.filter((section) => section.visible !== false);
+  const contentSections = visibleSections.filter((section) => !['contact', 'lost-found'].includes(section.type));
+  const lostFoundSection = visibleSections.find((section) => section.type === 'lost-found');
+  const contactSection = visibleSections.find((section) => section.type === 'contact');
+  const contactHref = contactSection?.anchor ? `#${contactSection.anchor}` : '#map-start';
   const transportLinks = (siteConfig.travel.links?.length
     ? siteConfig.travel.links
     : [{ label: copy.routeLink, url: siteConfig.travel.url, ariaLabel: copy.routeLinkAria }]
@@ -163,47 +194,45 @@ export function IslandMapDesign({ content = defaultContent, lang = 'et', onLangu
     ...link,
     url: lang === 'en' && link.enUrl ? link.enUrl : link.url,
   }));
+  const sectionHref = (type, fallback) => {
+    const section = visibleSections.find((item) => item.type === type);
+    return section?.anchor ? `#${section.anchor}` : fallback;
+  };
+  const menuHref = sectionHref('bar', '#map-start');
+  const routeHref = sectionHref('route', '#map-start');
+  const canEditText = typeof onTextEdit === 'function';
+  const editPath = (path) => (value, options) => onTextEdit?.(path, value, options);
+  const Editable = ({ as, path, value, multiline = false, className = '' }) => (
+    <EditableText
+      as={as}
+      className={className}
+      editable={canEditText}
+      multiline={multiline}
+      onChange={editPath(path)}
+      value={value}
+    />
+  );
 
-  return (
-    <div className="map-design">
-      <aside className="map-sidebar">
-        <LogoBlock />
-        <p>{copy.sidebarText}</p>
-        <LanguageToggle lang={lang} onLanguageChange={onLanguageChange} className="language-toggle-sidebar" />
-        <nav aria-label={copy.navAria}>
-          <a href="#map-about">{copy.nav[0]}</a>
-          <a href="#map-route">{copy.nav[1]}</a>
-          <a href="#map-bar">{copy.nav[2]}</a>
-          <a href="#map-events">{copy.nav[3]}</a>
-          <a href="#map-lost-found">{copy.nav[4]}</a>
-          <a href="#map-contact">{copy.nav[5]}</a>
-        </nav>
-      </aside>
+  function renderMapSection(section) {
+    const anchor = section.anchor || `map-custom-${section.id}`;
+    const navIndex = navSections.findIndex((item) => item.id === section.id);
 
-      <main className="map-content">
-        <section className="map-hero" id="map-start">
-          <img className="map-fish" src={fish} alt="" />
-          <div>
-            <span>{copy.label}</span>
-            <h1>{copy.h1}</h1>
-            <p>{copy.lead}</p>
-            <div className="map-hero-actions" aria-label={copy.actionsAria}>
-              <a className="button button-primary" href="#map-bar">{copy.menuCta}</a>
-              <a className="button button-secondary" href="#map-route">{copy.travelCta}</a>
-            </div>
-          </div>
+    if (section.type === 'about') {
+      return (
+        <section className="map-about" id={anchor} key={section.id}>
+          <Editable as="span" path={['islandCopy', lang, 'label']} value={copy.label} />
+          <Editable as="h2" path={['islandCopy', lang, 'aboutTitle']} value={copy.aboutTitle} />
+          <Editable as="p" path={['islandCopy', lang, 'aboutText']} value={copy.aboutText} multiline />
         </section>
+      );
+    }
 
-        <section className="map-about" id="map-about">
-          <span>{copy.label}</span>
-          <h2>{copy.aboutTitle}</h2>
-          <p>{copy.aboutText}</p>
-        </section>
-
-        <section className="map-route" id="map-route">
+    if (section.type === 'route') {
+      return (
+        <section className="map-route" id={anchor} key={section.id}>
           <article>
-            <h2>{copy.route1}</h2>
-            <p>{siteConfig.travel.text}</p>
+            <Editable as="h2" path={['islandCopy', lang, 'route1']} value={copy.route1} />
+            <Editable as="p" path={['siteConfig', 'travel', 'text']} value={siteConfig.travel.text} multiline />
             <div className="map-route-links" role="group" aria-label={copy.routeLinkAria}>
               {transportLinks.map((link) => (
                 <a href={link.url} target="_blank" rel="noreferrer" aria-label={link.ariaLabel || link.label} key={link.url}>
@@ -213,8 +242,8 @@ export function IslandMapDesign({ content = defaultContent, lang = 'et', onLangu
             </div>
           </article>
           <article>
-            <h2>{copy.route2}</h2>
-            <p>{copy.route2Text}</p>
+            <Editable as="h2" path={['islandCopy', lang, 'route2']} value={copy.route2} />
+            <Editable as="p" path={['islandCopy', lang, 'route2Text']} value={copy.route2Text} multiline />
             <div className="map-route-phones" aria-label={copy.route2PhonesAria}>
               {copy.route2Phones.map((phone) => (
                 <span key={phone}>{phone}</span>
@@ -222,68 +251,75 @@ export function IslandMapDesign({ content = defaultContent, lang = 'et', onLangu
             </div>
           </article>
           <article>
-            <h2>{copy.route3}</h2>
-            <p>{copy.route3Text}</p>
-            <a href="#map-contact">{copy.visitLink}</a>
+            <Editable as="h2" path={['islandCopy', lang, 'route3']} value={copy.route3} />
+            <Editable as="p" path={['islandCopy', lang, 'route3Text']} value={copy.route3Text} multiline />
+            <a href={contactHref}>{copy.visitLink}</a>
           </article>
         </section>
+      );
+    }
 
-        <section className="map-bar" id="map-bar">
+    if (section.type === 'bar') {
+      return (
+        <section className="map-bar" id={anchor} key={section.id}>
           <div className="map-heading">
-            <span>{copy.barLabel}</span>
-            <h2>{copy.menuTitle}</h2>
+            <Editable as="span" path={['islandCopy', lang, 'barLabel']} value={copy.barLabel} />
+            <Editable as="h2" path={['islandCopy', lang, 'menuTitle']} value={copy.menuTitle} />
           </div>
           <MenuPreview assets={activeMenuAssets} lang={lang} />
         </section>
+      );
+    }
 
-        <section className="map-events" id="map-events">
+    if (section.type === 'events') {
+      return (
+        <section className="map-events" id={anchor} key={section.id}>
           <div className="map-heading">
-            <span>{copy.eventsLabel}</span>
-            <h2>{copy.eventsTitle}</h2>
+            <Editable as="span" path={['islandCopy', lang, 'eventsLabel']} value={copy.eventsLabel} />
+            <Editable as="h2" path={['islandCopy', lang, 'eventsTitle']} value={copy.eventsTitle} />
           </div>
           <div className="map-event-board">
             <div>
               <article>
                 <time>{copy.eventTime1}</time>
                 <div className="map-event-content">
-                  <span>{copy.eventTag1}</span>
-                  <h3>{copy.eventTitle1}</h3>
-                  <p>{copy.eventText1}</p>
-                  <a href="#map-contact">{copy.quote}</a>
+                  <Editable as="span" path={['islandCopy', lang, 'eventTag1']} value={copy.eventTag1} />
+                  <Editable as="h3" path={['islandCopy', lang, 'eventTitle1']} value={copy.eventTitle1} />
+                  <Editable as="p" path={['islandCopy', lang, 'eventText1']} value={copy.eventText1} multiline />
+                  <a href={contactHref}>{copy.quote}</a>
                 </div>
               </article>
               <article>
                 <time>{copy.eventTime2}</time>
                 <div className="map-event-content">
-                  <span>{copy.eventTag2}</span>
-                  <h3>{copy.eventTitle2}</h3>
-                  <p>{copy.eventText2}</p>
-                  <a href="#map-contact">{copy.contactCta}</a>
+                  <Editable as="span" path={['islandCopy', lang, 'eventTag2']} value={copy.eventTag2} />
+                  <Editable as="h3" path={['islandCopy', lang, 'eventTitle2']} value={copy.eventTitle2} />
+                  <Editable as="p" path={['islandCopy', lang, 'eventText2']} value={copy.eventText2} multiline />
+                  <a href={contactHref}>{copy.contactCta}</a>
                 </div>
               </article>
             </div>
           </div>
         </section>
+      );
+    }
 
-        <section className="map-practical" aria-label={copy.practicalAria}>
-          {faqItems.map((item) => (
-            <details key={item.question}>
-              <summary>{item.question}</summary>
-              <p>{item.answer}</p>
-            </details>
-          ))}
+    if (section.type === 'lost-found') {
+      return (
+        <section className="map-lost-found" id={anchor} key={section.id}>
+          <Editable as="span" path={['islandCopy', lang, 'lostFoundLabel']} value={copy.lostFoundLabel} />
+          <Editable as="h2" path={['islandCopy', lang, 'lostFoundTitle']} value={copy.lostFoundTitle} />
+          <Editable as="p" path={['islandCopy', lang, 'lostFoundText']} value={copy.lostFoundText} multiline />
         </section>
+      );
+    }
 
-        <section className="map-lost-found" id="map-lost-found">
-          <span>{copy.lostFoundLabel}</span>
-          <h2>{copy.lostFoundTitle}</h2>
-          <p>{copy.lostFoundText}</p>
-        </section>
-
-        <section className="map-contact" id="map-contact">
+    if (section.type === 'contact') {
+      return (
+        <section className="map-contact" id={anchor} key={section.id}>
           <div className="map-heading">
-            <span>{copy.contactLabel}</span>
-            <h2>{copy.contactTitle}</h2>
+            <Editable as="span" path={['islandCopy', lang, 'contactLabel']} value={copy.contactLabel} />
+            <Editable as="h2" path={['islandCopy', lang, 'contactTitle']} value={copy.contactTitle} />
           </div>
           <div className="map-contact-layout">
             <ContactForm lang={lang} />
@@ -315,7 +351,83 @@ export function IslandMapDesign({ content = defaultContent, lang = 'et', onLangu
             </aside>
           </div>
         </section>
-        <Footer siteConfig={siteConfig} contactHref="#map-contact" lang={lang} />
+      );
+    }
+
+    return (
+      <section className="map-custom-section" id={anchor} key={section.id}>
+        <Editable
+          as="span"
+          path={['navSections', navIndex, 'label', lang]}
+          value={getLocalizedField(section.label, lang, 'Info')}
+        />
+        <Editable
+          as="h2"
+          path={['navSections', navIndex, 'title', lang]}
+          value={getLocalizedField(section.title, lang, getLocalizedField(section.label, lang, 'Uus kategooria'))}
+        />
+        <Editable
+          as="p"
+          path={['navSections', navIndex, 'text', lang]}
+          value={getLocalizedField(section.text, lang, '')}
+          multiline
+        />
+      </section>
+    );
+  }
+
+  return (
+    <div className="map-design">
+      <aside className="map-sidebar">
+        <LogoBlock />
+        <Editable as="p" path={['islandCopy', lang, 'sidebarText']} value={copy.sidebarText} />
+        <LanguageToggle lang={lang} onLanguageChange={onLanguageChange} className="language-toggle-sidebar" />
+        <nav aria-label={copy.navAria}>
+          {visibleSections.map((section) => (
+            <a
+              href={`#${section.anchor}`}
+              key={section.id}
+              onClick={canEditText ? (event) => event.preventDefault() : undefined}
+            >
+              <EditableText
+                as="span"
+                editable={canEditText}
+                onChange={editPath(['navSections', navSections.findIndex((item) => item.id === section.id), 'label', lang])}
+                value={getLocalizedField(section.label, lang, section.id)}
+              />
+            </a>
+          ))}
+        </nav>
+      </aside>
+
+      <main className="map-content">
+        <section className="map-hero" id="map-start">
+          <img className="map-fish" src={heroFish} alt="" />
+          <div>
+            <Editable as="span" path={['islandCopy', lang, 'label']} value={copy.label} />
+            <Editable as="h1" path={['islandCopy', lang, 'h1']} value={copy.h1} />
+            <Editable as="p" path={['islandCopy', lang, 'lead']} value={copy.lead} multiline />
+            <div className="map-hero-actions" aria-label={copy.actionsAria}>
+              <a className="button button-primary" href={menuHref}>{copy.menuCta}</a>
+              <a className="button button-secondary" href={routeHref}>{copy.travelCta}</a>
+            </div>
+          </div>
+        </section>
+
+        {contentSections.map((section) => renderMapSection(section))}
+
+        <section className="map-practical" aria-label={copy.practicalAria}>
+          {faqItems.map((item) => (
+            <details key={item.question}>
+              <summary>{item.question}</summary>
+              <p>{item.answer}</p>
+            </details>
+          ))}
+        </section>
+
+        {lostFoundSection ? renderMapSection(lostFoundSection) : null}
+        {contactSection ? renderMapSection(contactSection) : null}
+        <Footer siteConfig={siteConfig} contactHref={contactHref} lang={lang} />
       </main>
     </div>
   );

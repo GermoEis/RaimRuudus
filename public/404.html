@@ -7,15 +7,25 @@
     <title>Raim Ruudus</title>
     <script>
       (function () {
-        var basePath = '/RaimRuudus';
+        var basePath = window.location.hostname.indexOf('github.io') !== -1 ? '/RaimRuudus' : '';
         var path = window.location.pathname.replace(/\/+$/, '');
-        var target = basePath + '/';
+        var route = path;
+        var params = new URLSearchParams(window.location.search);
 
-        if (path === '/en' || path === basePath + '/en') {
-          target = basePath + '/?lang=en';
+        if (path === basePath) {
+          route = '/';
+        } else if (path.indexOf(basePath + '/') === 0) {
+          route = path.slice(basePath.length) || '/';
         }
 
-        window.location.replace(target + window.location.search + window.location.hash);
+        if (route === '/en') {
+          params.set('lang', 'en');
+        } else if (route !== '/') {
+          params.set('route', route);
+        }
+
+        var query = params.toString();
+        window.location.replace((basePath || '') + '/' + (query ? '?' + query : '') + window.location.hash);
       })();
     </script>
   </head>
