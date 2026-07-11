@@ -1,15 +1,20 @@
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import Header from './components/Header.jsx';
 import Hero from './components/Hero.jsx';
 import Section from './components/Section.jsx';
 import DrinksMenu from './components/DrinksMenu.jsx';
 import Exhibition from './components/Exhibition.jsx';
 import ContactForm from './components/ContactForm.jsx';
-import AdminPanel from './components/AdminPanel.jsx';
-import { IslandMapDesign, PosterDesign } from './components/AlternateDesigns.jsx';
+import { PosterDesign } from './components/AlternateDesigns.jsx';
 import Footer from './components/Footer.jsx';
+import PostDetail from './components/posts/PostDetail.jsx';
+import HomePage from './pages/HomePage.jsx';
 import { loadEditableContent, loadRemoteContent, saveEditableContent } from './data/contentStore.js';
 import { localizeContent, normalizeLanguage } from './data/language.js';
+import { fetchGalleryImages } from './services/galleryService.js';
+import { fetchPublishedPosts } from './services/postsService.js';
+
+const AdminPanel = lazy(() => import('./components/AdminPanel.jsx'));
 
 const quickLinks = [
   { title: 'Laevaga kohale', text: 'Naissaarele saab laevaga. Vaata ajad enne tulekut üle.', href: '#kuidas-tulla' },
@@ -202,7 +207,7 @@ function MainDesign({ content, lang = 'et', onLanguageChange }) {
 }
 
 const languageStorageKey = 'raimRuudusLanguage';
-const defaultCanonicalUrl = 'https://germoeis.github.io/RaimRuudus/';
+const defaultCanonicalUrl = 'https://www.raimruudus.ee/';
 
 const pageMeta = {
   et: {
@@ -359,6 +364,8 @@ function getInitialLanguage() {
 function App() {
   const [lang, setLang] = useState(getInitialLanguage());
   const [baseContent, setBaseContent] = useState(() => loadEditableContent());
+  const [galleryImages, setGalleryImages] = useState([]);
+  const [posts, setPosts] = useState([]);
   const params = new URLSearchParams(window.location.search);
   const design = params.get('design');
   const content = useMemo(() => localizeContent(baseContent, lang), [baseContent, lang]);
@@ -395,9 +402,26 @@ function App() {
   }, []);
 
   useEffect(() => {
+    let isMounted = true;
+
+    Promise.allSettled([
+      fetchGalleryImages(),
+      fetchPublishedPosts(),
+    ]).then(([galleryResult, postsResult]) => {
+      if (!isMounted) return;
+      if (galleryResult.status === 'fulfilled') setGalleryImages(galleryResult.value);
+      if (postsResult.status === 'fulfilled') setPosts(postsResult.value);
+    });
+
+    return () => { isMounted = false; };
+  }, []);
+
+  useEffect(() => {
     const language = normalizeLanguage(lang);
     syncCurrentUrlWithLanguage(language);
-    updateSeoHead(language, content.siteConfig.canonicalUrl);
+    if (!getRoutePath().startsWith('/postitus/')) {
+      updateSeoHead(language, content.siteConfig.canonicalUrl);
+    }
     updateAnalytics(analyticsConfig);
 
     try {
@@ -407,8 +431,17 @@ function App() {
     }
   }, [lang, content.siteConfig.canonicalUrl, analyticsConfig.provider, analyticsConfig.domain, analyticsConfig.scriptUrl]);
 
-  if (getRoutePath() === '/admin' || hasSupabaseAuthHash()) {
-    return <AdminPanel fallbackContent={baseContent} />;
+  const routePath = getRoutePath();
+
+  if (routePath.startsWith('/admin') || hasSupabaseAuthHash()) {
+    const requestedView = routePath.split('/')[2];
+    const initialView = ['editor', 'posts', 'gallery', 'settings'].includes(requestedView) ? requestedView : 'editor';
+    return <Suspense fallback={<main className="admin-shell"><div className="admin-login-card"><p>Laen admini...</p></div></main>}><AdminPanel fallbackContent={baseContent} initialView={initialView} /></Suspense>;
+  }
+
+  if (routePath.startsWith('/postitus/')) {
+    const slug = decodeURIComponent(routePath.slice('/postitus/'.length));
+    return <PostDetail slug={slug} lang={lang} onLanguageChange={handleLanguageChange} siteConfig={content.siteConfig} />;
   }
 
   if (design === 'poster') {
@@ -419,7 +452,7 @@ function App() {
     return <MainDesign content={content} lang={lang} onLanguageChange={handleLanguageChange} />;
   }
 
-  return <IslandMapDesign content={content} lang={lang} onLanguageChange={handleLanguageChange} />;
+  return <HomePage content={content} galleryImages={galleryImages} lang={lang} onLanguageChange={handleLanguageChange} posts={posts} />;
 }
 
 export default App;

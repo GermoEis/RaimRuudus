@@ -4,19 +4,19 @@
   xmlns:xhtml="http://www.w3.org/1999/xhtml"
 >
   <url>
-    <loc>https://germoeis.github.io/RaimRuudus/</loc>
-    <xhtml:link rel="alternate" hreflang="et" href="https://germoeis.github.io/RaimRuudus/" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://germoeis.github.io/RaimRuudus/?lang=en" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://germoeis.github.io/RaimRuudus/" />
+    <loc>https://www.raimruudus.ee/</loc>
+    <xhtml:link rel="alternate" hreflang="et" href="https://www.raimruudus.ee/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.raimruudus.ee/?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.raimruudus.ee/" />
     <lastmod>2026-07-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://germoeis.github.io/RaimRuudus/?lang=en</loc>
-    <xhtml:link rel="alternate" hreflang="et" href="https://germoeis.github.io/RaimRuudus/" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://germoeis.github.io/RaimRuudus/?lang=en" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://germoeis.github.io/RaimRuudus/" />
+    <loc>https://www.raimruudus.ee/?lang=en</loc>
+    <xhtml:link rel="alternate" hreflang="et" href="https://www.raimruudus.ee/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.raimruudus.ee/?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.raimruudus.ee/" />
     <lastmod>2026-07-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>

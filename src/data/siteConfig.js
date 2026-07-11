@@ -4,7 +4,7 @@ export const siteConfig = {
   contactEmail: 'raimruudus@gmail.com',
   phone: '+3725278649',
   altPhone: '+37256306354',
-  canonicalUrl: 'https://germoeis.github.io/RaimRuudus/',
+  canonicalUrl: 'https://www.raimruudus.ee/',
   openingInfo: {
     title: 'Avatud hooajaliselt ja sündmuste ajal',
     exhibition: 'Näitus "Meri tõi" on avatud baari lahtioleku aegadel ja on tasuta.',

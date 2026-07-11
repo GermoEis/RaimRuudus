@@ -1,5 +1,5 @@
-const supabaseUrl = 'https://zkwjgmyhcglvpmgrbhxc.supabase.co';
-const supabaseKey = 'sb_publishable_xv6KeXvRlafaSJHwwDj2ow_ppFFxqJT';
+const supabaseUrl = String(import.meta.env.VITE_SUPABASE_URL || '').replace(/\/$/, '');
+const supabaseKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || '';
 
 export const supabaseConfig = {
   url: supabaseUrl,
@@ -26,7 +26,7 @@ function parseError(payload, fallback) {
   return fallback;
 }
 
-async function request(path, options = {}) {
+export async function supabaseRequest(path, options = {}) {
   if (!supabaseConfig.enabled) throw new Error('Supabase is not configured.');
 
   const headers = {
@@ -48,6 +48,48 @@ async function request(path, options = {}) {
   }
 
   return payload;
+}
+
+const request = supabaseRequest;
+
+export function getPublicStorageUrl(bucket, storagePath) {
+  if (!supabaseConfig.enabled || !bucket || !storagePath) return '';
+  const encodedPath = String(storagePath)
+    .split('/')
+    .map((part) => encodeURIComponent(part))
+    .join('/');
+  return `${supabaseConfig.url}/storage/v1/object/public/${encodeURIComponent(bucket)}/${encodedPath}`;
+}
+
+export async function uploadStorageObject(bucket, storagePath, file, accessToken) {
+  const encodedPath = String(storagePath)
+    .split('/')
+    .map((part) => encodeURIComponent(part))
+    .join('/');
+
+  return request(`/storage/v1/object/${encodeURIComponent(bucket)}/${encodedPath}`, {
+    method: 'POST',
+    accessToken,
+    headers: {
+      'Content-Type': file.type || 'application/octet-stream',
+      'x-upsert': 'false',
+    },
+    body: file,
+  });
+}
+
+export async function deleteStorageObjects(bucket, storagePaths, accessToken) {
+  const prefixes = (storagePaths || []).filter(Boolean);
+  if (!prefixes.length) return null;
+
+  return request(`/storage/v1/object/${encodeURIComponent(bucket)}`, {
+    method: 'DELETE',
+    accessToken,
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ prefixes }),
+  });
 }
 
 export function getStoredSession() {
